@@ -16,6 +16,7 @@ return [
     // Service enum values
     'service' => [
         'faker' => 'Faker',
+        'fastcom' => 'Fast.com',
         'ookla' => 'Ookla',
     ],
 ];

@@ -21,6 +21,8 @@ return [
     /**
      * Speedtest settings.
      */
+    'service' => env('SPEEDTEST_SERVICE', 'ookla'),
+
     'schedule' => env('SPEEDTEST_SCHEDULE', false),
 
     'servers' => env('SPEEDTEST_SERVERS'),

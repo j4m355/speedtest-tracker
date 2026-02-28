@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Actions\Ookla\RunSpeedtest as RunSpeedtestAction;
 use App\Http\Resources\V1\ResultResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -12,7 +11,7 @@ class SpeedtestController extends ApiController
 {
     /**
      * POST /api/v1/speedtests/run
-     * Run a new Ookla speedtest.
+     * Run a new speedtest.
      */
     public function __invoke(Request $request)
     {
@@ -36,7 +35,12 @@ class SpeedtestController extends ApiController
             );
         }
 
-        $result = RunSpeedtestAction::run(
+        $actionClass = match (config('speedtest.service')) {
+            'fastcom' => \App\Actions\Fastcom\RunSpeedtest::class,
+            default => \App\Actions\Ookla\RunSpeedtest::class,
+        };
+
+        $result = $actionClass::run(
             scheduled: true,
             serverId: $request->input('server_id'),
             dispatchedBy: $request->user()->id,

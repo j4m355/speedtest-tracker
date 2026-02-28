@@ -3,7 +3,6 @@
 namespace App\Livewire\Topbar;
 
 use App\Actions\GetOoklaSpeedtestServers;
-use App\Actions\Ookla\RunSpeedtest;
 use App\Helpers\Ookla;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
@@ -37,23 +36,34 @@ class Actions extends Component implements HasActions, HasForms
 
     public function speedtestAction(): Action
     {
+        $isFastcom = config('speedtest.service') === 'fastcom';
+
         return Action::make('speedtest')
-            ->schema([
-                Select::make('server_id')
-                    ->label(__('results.select_server'))
-                    ->helperText(__('results.select_server_helper'))
-                    ->options(function (): array {
-                        return array_filter([
-                            __('results.manual_servers') => Ookla::getConfigServers(),
-                            __('results.closest_servers') => GetOoklaSpeedtestServers::run(),
-                        ]);
-                    })
-                    ->searchable(),
-            ])
+            ->schema(
+                $isFastcom
+                    ? []
+                    : [
+                        Select::make('server_id')
+                            ->label(__('results.select_server'))
+                            ->helperText(__('results.select_server_helper'))
+                            ->options(function (): array {
+                                return array_filter([
+                                    __('results.manual_servers') => Ookla::getConfigServers(),
+                                    __('results.closest_servers') => GetOoklaSpeedtestServers::run(),
+                                ]);
+                            })
+                            ->searchable(),
+                    ]
+            )
             ->action(function (array $data) {
                 $serverId = $data['server_id'] ?? null;
 
-                RunSpeedtest::run(
+                $actionClass = match (config('speedtest.service')) {
+                    'fastcom' => \App\Actions\Fastcom\RunSpeedtest::class,
+                    default => \App\Actions\Ookla\RunSpeedtest::class,
+                };
+
+                $actionClass::run(
                     serverId: $serverId,
                     dispatchedBy: Auth::id(),
                 );

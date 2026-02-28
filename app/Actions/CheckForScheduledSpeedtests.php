@@ -2,7 +2,6 @@
 
 namespace App\Actions;
 
-use App\Actions\Ookla\RunSpeedtest;
 use Cron\CronExpression;
 use Lorisleiva\Actions\Concerns\AsAction;
 
@@ -18,10 +17,23 @@ class CheckForScheduledSpeedtests
             return;
         }
 
-        RunSpeedtest::runIf(
+        $action = self::resolveSpeedtestAction();
+
+        $action::runIf(
             $this->isSpeedtestDue(schedule: $schedule),
             scheduled: true,
         );
+    }
+
+    /**
+     * Resolve the speedtest action class based on the configured service.
+     */
+    private static function resolveSpeedtestAction(): string
+    {
+        return match (config('speedtest.service')) {
+            'fastcom' => \App\Actions\Fastcom\RunSpeedtest::class,
+            default => \App\Actions\Ookla\RunSpeedtest::class,
+        };
     }
 
     /**
