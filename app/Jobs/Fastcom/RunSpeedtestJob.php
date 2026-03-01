@@ -56,7 +56,10 @@ class RunSpeedtestJob implements ShouldQueue
 
         $command = ['fast', '--upload', '--json'];
 
-        $process = new Process($command);
+        $process = new Process($command, null, array_merge(
+            getenv() ?: [],
+            ['PUPPETEER_EXECUTABLE_PATH' => '/usr/bin/chromium-browser']
+        ));
         $process->setTimeout(120);
 
         try {
